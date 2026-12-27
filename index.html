@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="给周杰伦的个人录音室专辑逐首评级，计算专辑均分，让好友查看你的评级。">
+  <title>周杰伦专辑评级</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="covers.js"></script>
+  <script defer src="albums.js"></script>
+  <script defer src="poster.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-disc" aria-hidden="true"></span>
+        <span>周杰伦专辑评级</span>
+      </div>
+      <div class="top-actions">
+        <span id="save-state" class="save-state">本机自动保存</span>
+        <button id="share" class="button primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a3.5 3.5 0 0 0 5 .1l4.1-4.1a3.5 3.5 0 0 0-5-5l-2.3 2.3M14 10.5a3.5 3.5 0 0 0-5-.1L4.9 14.5a3.5 3.5 0 0 0 5 5l2.3-2.3"/></svg>
+          分享评分
+        </button>
+        <span id="view-tag" class="view-tag" hidden>好友只读</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-header">
+        <div class="catalog-heading"><h2 id="catalog-title">专辑目录</h2><span id="album-total"></span></div>
+        <div class="catalog-progress"><span id="all-progress"></span><progress id="all-progress-bar" aria-label="专辑完成进度"></progress></div>
+      </div>
+      <nav id="album-list" class="album-list" aria-label="切换专辑"></nav>
+      <div class="mobile-picker">
+        <label class="sr-only" for="album-select">切换专辑</label>
+        <select id="album-select"></select>
+      </div>
+    </aside>
+
+    <main id="main">
+      <section class="album-hero" id="album-hero" aria-labelledby="album-title">
+        <div class="album-art"><img id="album-cover" class="album-cover" crossorigin="anonymous" width="420" height="420" alt=""></div>
+        <div class="album-info">
+          <p class="album-meta" id="album-meta"></p>
+          <h1 class="album-title" id="album-title"></h1>
+          <p class="album-track-count" id="album-track-count"></p>
+        </div>
+        <div class="scorecard">
+          <p>专辑均分</p>
+          <div class="score-display"><strong id="album-score">—</strong><span>/ 5</span></div>
+          <p class="score-status" id="rating-progress" role="status"></p>
+          <progress id="track-progress-bar" aria-label="曲目评级进度"></progress>
+        </div>
+      </section>
+
+      <section class="rating" aria-labelledby="rating-title">
+        <div class="section-heading">
+          <div><h2 id="rating-title">歌曲评级</h2><p id="rating-hint">拖动歌曲到对应档位，也可点按歌曲选档。</p></div>
+          <button id="export" class="button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r=".7"/></svg>
+            导出图片
+          </button>
+        </div>
+        <div id="tiers" class="tiers" aria-label="歌曲分档"></div>
+
+        <div id="pool" class="pool" data-zone="0" aria-labelledby="pool-title">
+          <div class="pool-heading"><h3 id="pool-title">待评级</h3><span id="pool-count" class="pool-count"></span></div>
+          <div id="pool-tracks" class="pool-tracks"></div>
+        </div>
+      </section>
+
+      <div class="album-footer">
+        <div class="album-credits">
+          <a id="source" target="_blank" rel="noreferrer"></a>
+          <a id="cover-source" target="_blank" rel="noreferrer">封面来源</a>
+          <button type="button" class="text-button" id="import">导入评分</button>
+        </div>
+        <div class="album-step">
+          <button type="button" class="button" id="previous">上一张</button>
+          <button type="button" class="button" id="next">下一张</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="tier-dialog" aria-labelledby="tier-dialog-title">
+    <form method="dialog">
+      <div class="dialog-header"><div><p class="dialog-label">选择档位</p><h2 id="tier-dialog-title"></h2></div><button class="close" type="submit" value="cancel" aria-label="关闭">×</button></div>
+      <div id="tier-options" class="tier-options"></div>
+    </form>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-dialog-title">
+    <form method="dialog">
+      <div class="dialog-header"><h2 id="share-dialog-title">分享评分</h2><button class="close" type="submit" value="cancel" aria-label="关闭">×</button></div>
+      <p class="dialog-note">好友可切换专辑查看这次分享的评分。以后改了分，重新生成链接即可。</p>
+      <label class="sr-only" for="share-url">只读分享链接</label>
+      <input id="share-url" class="share-url" type="url" readonly spellcheck="false">
+      <button id="copy-url" class="button primary dialog-action" type="button">复制链接</button>
+    </form>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="import-dialog-title">
+    <form id="import-form" method="dialog">
+      <div class="dialog-header"><h2 id="import-dialog-title">导入评分</h2><button class="close" id="close-import" type="button" aria-label="关闭">×</button></div>
+      <p class="dialog-note" id="import-hint">粘贴旧版网页生成的分享链接，导入新版里还没评过的歌曲。</p>
+      <label class="sr-only" for="import-url">旧版评分链接</label>
+      <input id="import-url" class="share-url" type="url" spellcheck="false" required aria-describedby="import-hint import-error">
+      <p class="input-error" id="import-error" role="alert" hidden></p>
+      <button class="button primary dialog-action" type="submit" value="import">导入评分</button>
+    </form>
+  </dialog>
+  <dialog id="image-dialog" aria-labelledby="image-dialog-title">
+    <form method="dialog">
+      <div class="dialog-header"><h2 id="image-dialog-title">专辑评级图</h2><button class="close" type="submit" value="cancel" aria-label="关闭">×</button></div>
+      <p class="dialog-note">可下载 PNG，也可以在手机上长按图片保存。</p>
+      <img id="poster" class="poster" alt="当前专辑的歌曲评级图">
+      <a id="download-png" class="button primary dialog-action" download>下载 PNG</a>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
